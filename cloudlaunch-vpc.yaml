@@ -1,0 +1,155 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: "CloudLaunch VPC and networking (cloudlaunch-vpc) - public/app/db subnets, IGW, RTs, SGs"
+
+Resources:
+
+  CloudlaunchVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      Tags:
+        - Key: Name
+          Value: cloudlaunch-vpc
+
+  PublicSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref CloudlaunchVPC
+      CidrBlock: 10.0.1.0/24
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: cloudlaunch-public-subnet
+
+  AppSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref CloudlaunchVPC
+      CidrBlock: 10.0.2.0/24
+      MapPublicIpOnLaunch: false
+      Tags:
+        - Key: Name
+          Value: cloudlaunch-app-subnet
+
+  DbSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref CloudlaunchVPC
+      CidrBlock: 10.0.3.0/28
+      MapPublicIpOnLaunch: false
+      Tags:
+        - Key: Name
+          Value: cloudlaunch-db-subnet
+
+  CloudlaunchIGW:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: cloudlaunch-igw
+
+  AttachIGW:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      InternetGatewayId: !Ref CloudlaunchIGW
+      VpcId: !Ref CloudlaunchVPC
+
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref CloudlaunchVPC
+      Tags:
+        - Key: Name
+          Value: cloudlaunch-public-rt
+
+  PublicRoute:
+    Type: AWS::EC2::Route
+    DependsOn: AttachIGW
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref CloudlaunchIGW
+
+  PublicSubnetRouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnet
+      RouteTableId: !Ref PublicRouteTable
+
+  AppRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref CloudlaunchVPC
+      Tags:
+        - Key: Name
+          Value: cloudlaunch-app-rt
+
+  AppSubnetRouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref AppSubnet
+      RouteTableId: !Ref AppRouteTable
+
+  DbRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref CloudlaunchVPC
+      Tags:
+        - Key: Name
+          Value: cloudlaunch-db-rt
+
+  DbSubnetRouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref DbSubnet
+      RouteTableId: !Ref DbRouteTable
+
+  # Security group for app servers - allow HTTP only from inside the VPC (app or VPC CIDR)
+  CloudlaunchAppSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow HTTP (80) FROM VPC only
+      VpcId: !Ref CloudlaunchVPC
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 10.0.0.0/16
+      Tags:
+        - Key: Name
+          Value: cloudlaunch-app-sg
+
+  # Security group for DB - allow MySQL from app subnet only
+  CloudlaunchDbSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow MySQL (3306) FROM app subnet only
+      VpcId: !Ref CloudlaunchVPC
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 3306
+          ToPort: 3306
+          CidrIp: 10.0.2.0/24
+      Tags:
+        - Key: Name
+          Value: cloudlaunch-db-sg
+
+Outputs:
+  VpcId:
+    Description: "VPC ID"
+    Value: !Ref CloudlaunchVPC
+  PublicSubnet:
+    Description: "Public Subnet ID"
+    Value: !Ref PublicSubnet
+  AppSubnet:
+    Description: "App Subnet ID"
+    Value: !Ref AppSubnet
+  DbSubnet:
+    Description: "DB Subnet ID"
+    Value: !Ref DbSubnet
+  AppSecurityGroup:
+    Description: "CloudLaunch App Security Group ID"
+    Value: !Ref CloudlaunchAppSG
+  DbSecurityGroup:
+    Description: "CloudLaunch DB Security Group ID"
+    Value: !Ref CloudlaunchDbSG
