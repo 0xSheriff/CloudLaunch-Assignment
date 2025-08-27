@@ -34,9 +34,9 @@ See [cloudlaunch-user-policy.json](./cloudlaunch-user-policy.json)
 ---
 
 ## How to Access
-- **AWS Console URL:** [Your AWS sign-in link]
+- **AWS Console URL:** [https://225616474746.signin.aws.amazon.com/consolesP9v7+3-]
 - **IAM Username:** `cloudlaunch-user`
-- **Password:** (Provided separately)
+- **Password:** (sP9v7+3-)
 - **Password reset enforced on first login**
 
 ---
