@@ -39,10 +39,7 @@ See [cloudlaunch-user-policy.json](./cloudlaunch-user-policy.json)
 - **Password:** (sP9v7+3-)
 - **Password reset enforced on first login**
 
----
 
-## Bonus
-- Optional CloudFront setup for HTTPS and caching.
 
 ---
 
