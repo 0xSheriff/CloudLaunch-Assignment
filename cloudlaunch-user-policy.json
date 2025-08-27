@@ -2,47 +2,94 @@
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "S3ListAllThreeBuckets",
       "Effect": "Allow",
-      "Action": ["s3:ListBucket"],
+      "Action": [
+        "s3:ListBucket"
+      ],
       "Resource": [
-        "arn:aws:s3:::Cloudlaunch-site-bucket",
-        "arn:aws:s3:::Cloudlaunch-private-bucket",
-        "arn:aws:s3:::Cloudlaunch-visible-only-bucket"
+        "arn:aws:s3:::cloudlaunch-site-bucket",
+        "arn:aws:s3:::cloudlaunch-private-bucket",
+        "arn:aws:s3:::cloudlaunch-visible-only-bucket"
       ]
     },
     {
-      "Sid": "S3SiteBucketGetObject",
       "Effect": "Allow",
-      "Action": ["s3:GetObject"],
-      "Resource": "arn:aws:s3:::Cloudlaunch-site-bucket/*"
-    },
-    {
-      "Sid": "S3PrivateBucketGetPut",
-      "Effect": "Allow",
-      "Action": ["s3:GetObject","s3:PutObject"],
-      "Resource": "arn:aws:s3:::Cloudlaunch-private-bucket/*"
-    },
-    {
-      "Sid": "DenyDeleteAcrossS3",
-      "Effect": "Deny",
-      "Action": ["s3:DeleteObject","s3:DeleteObjectVersion"],
+      "Action": [
+        "s3:GetObject"
+      ],
       "Resource": [
-        "arn:aws:s3:::Cloudlaunch-site-bucket/*",
-        "arn:aws:s3:::Cloudlaunch-private-bucket/*",
-        "arn:aws:s3:::Cloudlaunch-visible-only-bucket/*"
+        "arn:aws:s3:::cloudlaunch-site-bucket/*",
+        "arn:aws:s3:::cloudlaunch-private-bucket/*"
       ]
     },
     {
-      "Sid": "EC2DescribeForVPCReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::cloudlaunch-private-bucket/*"
+      ]
+    }
+  ]
+}
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CloudFormationAccess",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:CreateStack",
+        "cloudformation:UpdateStack",
+        "cloudformation:DescribeStacks",
+        "cloudformation:DeleteStack",
+        "cloudformation:ListStacks",
+        "cloudformation:ValidateTemplate"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "EC2ReadOnlyAccess",
       "Effect": "Allow",
       "Action": [
         "ec2:DescribeVpcs",
         "ec2:DescribeSubnets",
         "ec2:DescribeRouteTables",
+        "ec2:DescribeInternetGateways",
         "ec2:DescribeSecurityGroups"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "S3AccessForBuckets",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::cloudlaunch-private-bucket",
+        "arn:aws:s3:::cloudlaunch-site-bucket",
+        "arn:aws:s3:::cloudlaunch-visible-only-bucket"
+      ]
+    },
+    {
+      "Sid": "S3ObjectAccess",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::cloudlaunch-private-bucket/*"
+    },
+    {
+      "Sid": "S3SiteReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::cloudlaunch-site-bucket/*"
     }
   ]
 }
+

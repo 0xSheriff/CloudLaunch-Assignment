@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {"AWS": "arn:aws:iam::225616474746:user/cloudlaunch-user"},
+      "Action": ["s3:ListBucket"],
+      "Resource": ["arn:aws:s3:::cloudlaunchsite-visible-only-bucket"]
+    }
+  ]
+}
